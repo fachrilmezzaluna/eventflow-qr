@@ -8,6 +8,7 @@ use App\Services\TicketService;
 use Illuminate\Http\Request;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Support\Facades\Redis;
 use Exception;
 
 class TicketController extends Controller
@@ -66,7 +67,14 @@ class TicketController extends Controller
             $ticket = $this->ticketService->checkIn($request->ticket_code);
 
             // (Nanti di tahap berikutnya kita tambahkan publish ke Redis di sini!)
-
+            // Teriak ke Redis channel 'ticket-checked-in' agar didengar oleh Node.js!
+            Redis::publish('ticket-checked-in', json_encode([
+                'event_id' => $ticket->event_id,
+                'ticket_id' => $ticket->id,
+                'ticket_code' => $ticket->ticket_code,
+                'attendee_name' => $ticket->attendee_name,
+                'checked_in_at' => $ticket->checked_in_at->format('H:i:s'),
+            ]));
             return response()->json([
                 'status' => 'success',
                 'message' => 'Check-in berhasil!',
