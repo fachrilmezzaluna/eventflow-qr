@@ -14,3 +14,7 @@ Route::resource('events', EventController::class)->only(['index', 'create', 'sto
 Route::post('/events/{event}/tickets', [TicketController::class, 'store'])->name('tickets.store');
 Route::get('/tickets/{ticket}/download', [TicketController::class, 'downloadPdf'])->name('tickets.download');
 Route::post('/tickets/check-in', [TicketController::class, 'checkIn'])->name('tickets.checkin');
+
+Route::get('/scanner', function () {
+    return view('scanner');
+})->name('scanner');
